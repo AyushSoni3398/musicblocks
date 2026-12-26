@@ -3252,10 +3252,11 @@ describe("Test 17: Repeats", () => {
             ]).flat()
         ]);
         const activity = makeActivity();
+        global._.mockImplementationOnce(str => `[tr] ${str}`);
 
         await expect(activity.parseMXML(xml)).resolves.toBeNull();
         expect(activity.errorMsg).toHaveBeenCalledWith(
-            "Could not import the MusicXML file because its repeat endings expand to too many blocks."
+            "[tr] Could not import the MusicXML file because its repeat endings expand to too many blocks."
         );
         expect(activity.blocks.loadNewBlocks).not.toHaveBeenCalled();
     });

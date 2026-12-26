@@ -1169,6 +1169,24 @@ describe("transcribeMidi", () => {
             expect(findUnreciprocatedConnections(blocks)).toEqual([]);
         });
 
+        it("translates the message shown when the file is too large", async () => {
+            const original = global._;
+            global._ = jest.fn(str => `[tr] ${str}`);
+            try {
+                const file = new Midi();
+                const track = file.addTrack();
+                [60, 62, 64].forEach((midi, i) =>
+                    track.addNote({ midi, ticks: 480 * i, durationTicks: 480 })
+                );
+                await transcribeMidi(new Midi(file.toArray()), 1);
+                expect(activity.textMsg).toHaveBeenCalledWith(
+                    "[tr] MIDI file is too large. Generating only 1 noteblocks"
+                );
+            } finally {
+                global._ = original;
+            }
+        });
+
         it.each([false, true])(
             "reports truncation with a string limit and earlier note=%s",
             async earlierNote => {
